@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI小红书标题生成器 v1.3</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 0 25px rgba(0,255,255,0.4);
+}
+
+h1 {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #00ffff;
+}
+
+textarea {
+    width: 100%;
+    height: 70px;
+    border-radius: 10px;
+    border: none;
+    padding: 10px;
+    resize: none;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #00ffff;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #00cccc;
+}
+
+.result {
+    margin-top: 15px;
+    background: rgba(0,0,0,0.4);
+    padding: 12px;
+    border-radius: 10px;
+    min-height: 40px;
+    font-size: 14px;
+    word-wrap: break-word;
+}
+
+.copy-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #00ffff;
+    color: #000;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.copy-btn.copied {
+    background: #00cc66;
+    color: #fff;
+}
+
+.history {
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.history-item {
+    background: rgba(255,255,255,0.08);
+    padding: 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🚀 AI小红书标题生成器 v1.3</h1>
+
+    <textarea id="keyword" placeholder="输入关键词，例如：减脂、副业、护肤"></textarea>
+    <button onclick="generateTitle()">智能生成标题</button>
+
+    <div class="result" id="result">
+        生成结果会显示在这里...
+    </div>
+
+    <button class="copy-btn" id="copyBtn" onclick="copyTitle()">复制</button>
+
+    <div class="history" id="history">
+        <strong>历史记录：</strong>
+    </div>
+</div>
+
+<script>
+const templates = [
+    "99%的人都不知道的【{k}】技巧！",
+    "别再盲目做【{k}】了，这才是正确方法",
+    "3天提升【{k}】效果的方法",
+    "新手必看！【{k}】避坑指南",
+    "普通人也能做好【{k}】的秘密",
+    "为什么你做不好【{k}】？原因在这里",
+    "实测有效！【{k}】真实体验分享",
+    "2026最新【{k}】全攻略",
+    "用这个方法做【{k}】，效率翻倍",
+    "0基础也能学会的【{k}】方法"
+];
+
+function generateTitle() {
+    const keyword = document.getElementById("keyword").value.trim();
+    if (!keyword) {
+        alert("请输入关键词！");
+        return;
+    }
+
+    const randomTemplate = templates[Math.floor(Math.random() * templates.length)];
+    const title = randomTemplate.replace("{k}", keyword);
+
+    document.getElementById("result").innerText = title;
+
+    saveHistory(title);
+
+    const btn = document.getElementById("copyBtn");
+    btn.classList.remove("copied");
+    btn.innerText = "复制";
+}
+
+function copyTitle() {
+    const title = document.getElementById("result").innerText;
+    if (!title || title === "生成结果会显示在这里...") return;
+
+    navigator.clipboard.writeText(title);
+
+    const btn = document.getElementById("copyBtn");
+    btn.classList.add("copied");
+    btn.innerText = "已复制 ✓";
+}
+
+function saveHistory(title) {
+    let history = JSON.parse(localStorage.getItem("history") || "[]");
+    history.unshift(title);
+    history = history.slice(0,5);
+    localStorage.setItem("history", JSON.stringify(history));
+    renderHistory();
+}
+
+function renderHistory() {
+    let history = JSON.parse(localStorage.getItem("history") || "[]");
+    const historyDiv = document.getElementById("history");
+    historyDiv.innerHTML = "<strong>历史记录：</strong>";
+    history.forEach(item => {
+        historyDiv.innerHTML += `<div class="history-item">${item}</div>`;
+    });
+}
+
+renderHistory();
+</script>
+
+</body>
+</html>
